@@ -1,56 +1,90 @@
 
-function Reviews() {
-  const reviews = [
-    {
-      name: "Ali",
-      rating: 5,
-      comment: "Excellent product quality!"
-    },
-    {
-      name: "Ahmed",
-      rating: 4,
-      comment: "Good service and delivery."
-    },
-    {
-      name: "Sara",
-      rating: 5,
-      comment: "Beautiful collection!"
+import { useState, useEffect } from "react";
+
+function AdminReviews() {
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Get reviews from MongoDB
+  useEffect(() => {
+    fetch("http://localhost:5000/api/reviews")
+      .then((response) => response.json())
+      .then((data) => {
+        setReviews(data);
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.log("Error fetching reviews:", error);
+        setLoading(false);
+      });
+  }, []);
+
+  // Delete review
+  async function deleteReview(id) {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this review?"
+    );
+
+    if (!confirmDelete) {
+      return;
     }
-  ];
+
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/reviews/${id}`,
+        {
+          method: "DELETE"
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message || "Could not delete review");
+        return;
+      }
+
+      setReviews((oldReviews) =>
+        oldReviews.filter((review) => review._id !== id)
+      );
+
+      alert("Review deleted successfully!");
+
+    } catch (error) {
+      console.log("Error deleting review:", error);
+      alert("Backend connection failed!");
+    }
+  }
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h1>Manage Customer Reviews</h1>
+    <div>
+      <h2>Admin - Customer Reviews</h2>
 
-      {reviews.map((review, index) => (
-        <div
-          key={index}
-          style={{
-            border: "1px solid gray",
-            padding: "15px",
-            marginBottom: "10px",
-            borderRadius: "8px"
-          }}
-        >
-          <h3>{review.name}</h3>
+      {loading ? (
+        <p>Loading reviews...</p>
+      ) : reviews.length === 0 ? (
+        <p>No reviews available.</p>
+      ) : (
+        reviews.map((review) => (
+          <div key={review._id}>
+            <h3>{review.name}</h3>
 
-          <p>
-            Rating: {"★".repeat(review.rating)}
-          </p>
+            <p>
+              Rating: {"★".repeat(review.rating)}
+            </p>
 
-          <p>{review.comment}</p>
+            <p>{review.comment}</p>
 
-          <button
-            onClick={() =>
-              alert("Review selected for deletion!")
-            }
-          >
-            Delete Review
-          </button>
-        </div>
-      ))}
+            <button onClick={() => deleteReview(review._id)}>
+              Delete Review
+            </button>
+
+            <hr />
+          </div>
+        ))
+      )}
     </div>
   );
 }
 
-export default Reviews;
+export default AdminReviews;

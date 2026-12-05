@@ -2,54 +2,102 @@
 import { useState } from "react";
 
 function Contact() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-  const [success, setSuccess] = useState("");
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: ""
+  });
 
-  function handleSubmit(e) {
+  const [status, setStatus] = useState("");
+
+  function handleChange(e) {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  }
+
+  async function handleSubmit(e) {
     e.preventDefault();
 
-    setSuccess("Your message has been submitted successfully!");
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/inquiries",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(formData)
+        }
+      );
 
-    setName("");
-    setEmail("");
-    setMessage("");
+      const data = await response.json();
+
+      if (!response.ok) {
+        setStatus(data.message || "Message submission failed!");
+        return;
+      }
+
+      setStatus("Your message has been submitted successfully!");
+
+      setFormData({
+        name: "",
+        email: "",
+        subject: "",
+        message: ""
+      });
+
+    } catch (error) {
+      console.log("Error:", error);
+      setStatus("Backend connection failed!");
+    }
   }
 
   return (
     <div>
-      <h1>Contact Us</h1>
-      <p>Have a question? Contact Ali Musa Boutique.</p>
+      <h2>Contact Us</h2>
 
       <form onSubmit={handleSubmit}>
-        <label>Your Name:</label>
-        <br />
+        <label>Name:</label>
         <input
           type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
+          name="name"
+          value={formData.name}
+          onChange={handleChange}
           required
         />
 
         <br /><br />
 
-        <label>Your Email:</label>
-        <br />
+        <label>Email:</label>
         <input
           type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          name="email"
+          value={formData.email}
+          onChange={handleChange}
           required
         />
 
         <br /><br />
 
-        <label>Your Message:</label>
-        <br />
+        <label>Subject:</label>
+        <input
+          type="text"
+          name="subject"
+          value={formData.subject}
+          onChange={handleChange}
+          required
+        />
+
+        <br /><br />
+
+        <label>Message:</label>
         <textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
+          name="message"
+          value={formData.message}
+          onChange={handleChange}
           required
         />
 
@@ -58,7 +106,7 @@ function Contact() {
         <button type="submit">Send Message</button>
       </form>
 
-      <p>{success}</p>
+      <p>{status}</p>
     </div>
   );
 }
