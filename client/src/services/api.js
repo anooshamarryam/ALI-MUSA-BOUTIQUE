@@ -13,9 +13,9 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    // Let Axios automatically set the correct Content-Type.
+    // Axios automatically handles Content-Type.
     // JSON requests get application/json.
-    // FormData requests get multipart/form-data with boundary.
+    // FormData requests get the correct multipart boundary.
 
     return config;
   },

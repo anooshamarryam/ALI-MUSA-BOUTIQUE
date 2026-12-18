@@ -2,6 +2,7 @@ const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
 const connectDB = require("./config/db");
+const path = require("path");
 
 // Load environment variables
 dotenv.config();
@@ -14,7 +15,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Static folder for uploaded images
-app.use("/uploads", express.static("uploads"));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Import Existing Routes
 const authRoutes = require("./routes/authRoutes");
@@ -32,12 +33,8 @@ const categoryRoutes = require("./routes/categoryRoutes");
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/users", userRoutes);
-
-// Reviews and Inquiries Routes
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/inquiries", inquiryRoutes);
-
-// Categories Route
 app.use("/api/categories", categoryRoutes);
 
 // Home Route

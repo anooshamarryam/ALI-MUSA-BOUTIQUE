@@ -4,13 +4,24 @@
   color: #333333;
   background-color: #f8f5f2;
   color-scheme: light;
+
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* Shared theme variables */
+  --primary: #c77d91;
+  --primary-dark: #a95770;
+  --light-pink: #fff0f3;
+  --white: #ffffff;
+  --text: #49363c;
+  --border: #f0dce2;
 }
 
 * {
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
 }
 
@@ -31,16 +42,13 @@ body {
 #root {
   width: 100%;
   min-height: 100vh;
-  margin: 0 auto;
 }
 
 h1,
-h2 {
+h2,
+h3,
+h4 {
   color: #653b3b;
-}
-
-h3 {
-  color: #754b4b;
 }
 
 p {
@@ -52,7 +60,7 @@ textarea,
 select {
   color: #333333;
   background-color: #ffffff;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: inherit;
 }
 
 input::placeholder,
@@ -61,7 +69,13 @@ textarea::placeholder {
 }
 
 button {
-  font-family: Arial, Helvetica, sans-serif;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
 }
 
 img {

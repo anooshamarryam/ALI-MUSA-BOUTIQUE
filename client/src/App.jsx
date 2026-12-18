@@ -10,6 +10,12 @@ import Categories from "./pages/Categories";
 import ProductDetails from "./pages/ProductDetails";
 import Contact from "./pages/Contact";
 
+// Tayyaba's pages
+import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import Orders from "./pages/Orders";
+import Wishlist from "./pages/Wishlist";
+
 // Components
 import Navbar from "./components/Navbar";
 import ReviewSection from "./components/reviews/ReviewSection";
@@ -53,7 +59,13 @@ function App() {
         <Route path="/categories" element={<Categories />} />
         <Route path="/products/:id" element={<ProductDetails />} />
 
-        {/* Protected Customer Routes */}
+        {/* Tayyaba's Routes */}
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/wishlist" element={<Wishlist />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/orders" element={<Orders />} />
+
+        {/* Customer Protected Routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<Profile />} />
         </Route>
