@@ -25,6 +25,9 @@ const userRoutes = require("./routes/userRoutes");
 const reviewRoutes = require("./routes/reviewRoutes");
 const inquiryRoutes = require("./routes/inquiryRoutes");
 
+// Import Aqsa's Routes
+const categoryRoutes = require("./routes/categoryRoutes");
+
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
@@ -33,6 +36,9 @@ app.use("/api/users", userRoutes);
 // Reviews and Inquiries Routes
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/inquiries", inquiryRoutes);
+
+// Categories Route
+app.use("/api/categories", categoryRoutes);
 
 // Home Route
 app.get("/", (req, res) => {
