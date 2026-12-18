@@ -93,14 +93,18 @@ function AdminCustomers() {
         <p className="sidebar-subtitle">BOUTIQUE ADMIN</p>
 
         <nav>
-          <a href="/admin" className="active-link">
+          <Link to="/admin" className="active-link">
             Dashboard
-          </a>
-          <a href="/admin">Customers</a>
+          </Link>
+
+          <Link to="/admin">Customers</Link>
+
+          <Link to="/admin/products">Manage Products</Link>
         </nav>
 
         <div className="sidebar-footer">
           <p>Fashion, Your Style!</p>
+
           <button className="admin-logout-btn" onClick={handleLogout}>
             Logout
           </button>
@@ -113,6 +117,7 @@ function AdminCustomers() {
             <h1>Dashboard</h1>
             <p>Welcome to ALI MUSA BOUTIQUE Admin Panel</p>
           </div>
+
           <span className="admin-badge">Administrator</span>
         </header>
 
@@ -150,7 +155,6 @@ function AdminCustomers() {
           </div>
 
           {message && <p className="success-message">{message}</p>}
-
           {error && <p className="error-message">{error}</p>}
 
           <div className="table-wrapper">

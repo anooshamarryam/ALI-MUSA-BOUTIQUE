@@ -2,9 +2,6 @@ import axios from "axios";
 
 const api = axios.create({
   baseURL: "http://localhost:5000/api",
-  headers: {
-    "Content-Type": "application/json",
-  },
 });
 
 // Automatically attach login token to every request
@@ -15,6 +12,10 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    // Let Axios automatically set the correct Content-Type.
+    // JSON requests get application/json.
+    // FormData requests get multipart/form-data with boundary.
 
     return config;
   },

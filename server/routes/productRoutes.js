@@ -3,6 +3,8 @@ const router = express.Router();
 
 const upload = require("../middleware/upload");
 
+const { protect, adminOnly } = require("../middleware/auth");
+
 const {
   createProduct,
   getProducts,
@@ -11,19 +13,19 @@ const {
   deleteProduct,
 } = require("../controllers/productController");
 
-// Add Product with Image
-router.post("/", upload.single("image"), createProduct);
+// Admin only: Add Product
+router.post("/", protect, adminOnly, upload.single("image"), createProduct);
 
-// Get All Products
+// Public: Get All Products
 router.get("/", getProducts);
 
-// Get Single Product
+// Public: Get Single Product
 router.get("/:id", getProductById);
 
-// Update Product
-router.put("/:id", upload.single("image"), updateProduct);
+// Admin only: Update Product
+router.put("/:id", protect, adminOnly, upload.single("image"), updateProduct);
 
-// Delete Product
-router.delete("/:id", deleteProduct);
+// Admin only: Delete Product
+router.delete("/:id", protect, adminOnly, deleteProduct);
 
 module.exports = router;

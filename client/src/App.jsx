@@ -3,8 +3,11 @@ import { Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
+import Products from "./pages/Products";
+
 import AdminCustomers from "./pages/AdminCustomers";
 import CustomerDetails from "./pages/CustomerDetails";
+import ManageProducts from "./pages/ManageProducts";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
@@ -27,6 +30,9 @@ function App() {
 
       <Route path="/register" element={<Register />} />
 
+      {/* Customer Products Page */}
+      <Route path="/products" element={<Products />} />
+
       <Route element={<ProtectedRoute />}>
         <Route path="/profile" element={<Profile />} />
       </Route>
@@ -35,6 +41,8 @@ function App() {
         <Route path="/admin" element={<AdminCustomers />} />
 
         <Route path="/admin/customers/:id" element={<CustomerDetails />} />
+
+        <Route path="/admin/products" element={<ManageProducts />} />
       </Route>
     </Routes>
   );

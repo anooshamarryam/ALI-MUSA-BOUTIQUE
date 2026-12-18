@@ -1,0 +1,172 @@
+
+.customer-products-page {
+  min-height: 100vh;
+  background: #fffdf7;
+  color: #2e3440;
+  font-family: Arial, sans-serif;
+}
+
+/* Header */
+.shop-header {
+  background: #3b4b6b;
+  color: white;
+  text-align: center;
+  padding: 28px 15px;
+}
+
+.shop-header h1 {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: 2px;
+}
+
+.shop-header p {
+  margin: 9px 0 0;
+  color: #e1e7f0;
+}
+
+/* Banner */
+.shop-banner {
+  background: #f1eee7;
+  text-align: center;
+  padding: 65px 20px;
+}
+
+.shop-banner h2 {
+  font-size: 36px;
+  color: #3b4b6b;
+  margin: 0 0 12px;
+}
+
+.shop-banner p {
+  color: #777;
+  font-size: 16px;
+}
+
+/* Products Section */
+.shop-products-section {
+  max-width: 1200px;
+  margin: auto;
+  padding: 45px 25px;
+}
+
+.shop-products-section > h2 {
+  font-size: 27px;
+  color: #3b4b6b;
+  margin-bottom: 28px;
+}
+
+/* Product Grid */
+.shop-products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 25px;
+}
+
+/* Product Card */
+.shop-product-card {
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.shop-product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.13);
+}
+
+.shop-product-card img,
+.shop-no-image {
+  width: 100%;
+  height: 270px;
+  object-fit: cover;
+}
+
+.shop-no-image {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #eee;
+  color: #777;
+}
+
+/* Product Information */
+.shop-product-info {
+  padding: 18px;
+}
+
+.shop-category {
+  display: inline-block;
+  background: #e8edf5;
+  color: #3b4b6b;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.shop-product-info h3 {
+  font-size: 19px;
+  margin: 13px 0 9px;
+  color: #3b4b6b;
+}
+
+.shop-description {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #777;
+  min-height: 45px;
+}
+
+.shop-product-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 17px;
+}
+
+.shop-product-bottom strong {
+  color: #239ba8;
+  font-size: 18px;
+}
+
+.shop-product-bottom span {
+  color: #777;
+  font-size: 13px;
+}
+
+/* Messages */
+.shop-error,
+.shop-empty {
+  background: white;
+  padding: 25px;
+  border-radius: 8px;
+  text-align: center;
+  color: #777;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .shop-header h1 {
+    font-size: 23px;
+  }
+
+  .shop-banner {
+    padding: 45px 15px;
+  }
+
+  .shop-banner h2 {
+    font-size: 28px;
+  }
+
+  .shop-products-section {
+    padding: 30px 15px;
+  }
+
+  .shop-products-grid {
+    grid-template-columns: 1fr;
+  }
+}
