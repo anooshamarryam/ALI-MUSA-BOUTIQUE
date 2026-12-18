@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import api from "../services/api";
+import { getProducts } from "../services/productService";
+import ProductCard from "../components/ProductCard";
 import "./Products.css";
 
 function Products() {
@@ -10,7 +11,7 @@ function Products() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await api.get("/products");
+        const response = await getProducts();
         setProducts(response.data);
       } catch (err) {
         setError("Unable to load products. Please try again.");
@@ -48,29 +49,7 @@ function Products() {
         {!loading && !error && products.length > 0 && (
           <div className="shop-products-grid">
             {products.map((product) => (
-              <div className="shop-product-card" key={product._id}>
-                {product.image ? (
-                  <img
-                    src={`http://localhost:5000${product.image}`}
-                    alt={product.name}
-                  />
-                ) : (
-                  <div className="shop-no-image">No Image Available</div>
-                )}
-
-                <div className="shop-product-info">
-                  <span className="shop-category">{product.category}</span>
-
-                  <h3>{product.name}</h3>
-
-                  <p className="shop-description">{product.description}</p>
-
-                  <div className="shop-product-bottom">
-                    <strong>Rs. {product.price}</strong>
-                    <span>Stock: {product.stock}</span>
-                  </div>
-                </div>
-              </div>
+              <ProductCard key={product._id} product={product} />
             ))}
           </div>
         )}

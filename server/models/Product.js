@@ -16,13 +16,17 @@ const productSchema = new mongoose.Schema(
     price: {
       type: Number,
       required: true,
+      min: 0,
     },
 
+    // Product Category connected with Category Model
     category: {
-      type: String,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
       required: true,
     },
 
+    // Product Image
     image: {
       type: String,
       default: "",
@@ -31,6 +35,13 @@ const productSchema = new mongoose.Schema(
     stock: {
       type: Number,
       default: 0,
+      min: 0,
+    },
+
+    // Featured Product
+    isFeatured: {
+      type: Boolean,
+      default: false,
     },
   },
   {

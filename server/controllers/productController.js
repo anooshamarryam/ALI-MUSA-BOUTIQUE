@@ -1,11 +1,13 @@
 const Product = require("../models/Product");
 
 // Add New Product with Image
-const createProduct = async (req, res) => {
+const createProduct = async (req, res, next) => {
   try {
     const productData = {
       ...req.body,
-      image: req.file ? `/uploads/Products/${req.file.filename}` : "",
+      image: req.file
+        ? `/uploads/Products/${req.file.filename}`
+        : req.body.image || "",
     };
 
     const product = await Product.create(productData);
@@ -15,29 +17,28 @@ const createProduct = async (req, res) => {
       product,
     });
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    next(error);
   }
 };
 
 // Get All Products
-const getProducts = async (req, res) => {
+const getProducts = async (req, res, next) => {
   try {
-    const products = await Product.find();
+    const products = await Product.find().populate("category", "name");
 
     res.status(200).json(products);
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    next(error);
   }
 };
 
 // Get Single Product
-const getProductById = async (req, res) => {
+const getProductById = async (req, res, next) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findById(req.params.id).populate(
+      "category",
+      "name",
+    );
 
     if (!product) {
       return res.status(404).json({
@@ -47,16 +48,16 @@ const getProductById = async (req, res) => {
 
     res.status(200).json(product);
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    next(error);
   }
 };
 
 // Update Product with Image
-const updateProduct = async (req, res) => {
+const updateProduct = async (req, res, next) => {
   try {
-    const updateData = { ...req.body };
+    const updateData = {
+      ...req.body,
+    };
 
     if (req.file) {
       updateData.image = `/uploads/Products/${req.file.filename}`;
@@ -78,14 +79,12 @@ const updateProduct = async (req, res) => {
       product,
     });
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    next(error);
   }
 };
 
 // Delete Product
-const deleteProduct = async (req, res) => {
+const deleteProduct = async (req, res, next) => {
   try {
     const product = await Product.findByIdAndDelete(req.params.id);
 
@@ -99,9 +98,38 @@ const deleteProduct = async (req, res) => {
       message: "Product deleted successfully",
     });
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    next(error);
+  }
+};
+
+// Search Products
+const searchProducts = async (req, res, next) => {
+  try {
+    const keyword = req.query.keyword || "";
+
+    const products = await Product.find({
+      name: {
+        $regex: keyword,
+        $options: "i",
+      },
+    }).populate("category", "name");
+
+    res.status(200).json(products);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Get Featured Products
+const getFeaturedProducts = async (req, res, next) => {
+  try {
+    const products = await Product.find({
+      isFeatured: true,
+    }).populate("category", "name");
+
+    res.status(200).json(products);
+  } catch (error) {
+    next(error);
   }
 };
 
@@ -112,4 +140,6 @@ module.exports = {
   getProductById,
   updateProduct,
   deleteProduct,
+  searchProducts,
+  getFeaturedProducts,
 };
