@@ -62,6 +62,54 @@ const updateMyProfile = async (req, res) => {
   }
 };
 
+// Change logged-in user's password
+const changeMyPassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({
+        message: "Please provide current and new password",
+      });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({
+        message: "New password must be at least 6 characters",
+      });
+    }
+
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    const isMatch = await user.matchPassword(currentPassword);
+
+    if (!isMatch) {
+      return res.status(400).json({
+        message: "Current password is incorrect",
+      });
+    }
+
+    user.password = newPassword;
+
+    await user.save();
+
+    res.status(200).json({
+      message: "Password changed successfully",
+    });
+  } catch (error) {
+    console.log("CHANGE PASSWORD ERROR:", error);
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+};
+
 // ADMIN: Get all customers
 const getAllUsers = async (req, res) => {
   try {
@@ -141,6 +189,7 @@ const updateUserStatus = async (req, res) => {
 module.exports = {
   getMyProfile,
   updateMyProfile,
+  changeMyPassword,
   getAllUsers,
   getUserById,
   updateUserStatus,

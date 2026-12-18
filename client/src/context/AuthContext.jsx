@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
+
 import api from "../services/api";
 
 const AuthContext = createContext();
@@ -14,13 +15,9 @@ export const AuthProvider = ({ children }) => {
 
       if (token) {
         try {
-          const response = await api.get("/users/profile", {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          });
+          const response = await api.get("/users/profile");
 
-          setUser(response.data.user);
+          setUser(response.data.user || response.data);
         } catch (error) {
           localStorage.removeItem("token");
           setUser(null);
@@ -46,6 +43,17 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
+  // Update Profile function
+  const updateProfile = async (profileData) => {
+    const response = await api.put("/users/profile", profileData);
+
+    const updatedUser = response.data.user || response.data;
+
+    setUser(updatedUser);
+
+    return updatedUser;
+  };
+
   // Logout function
   const logout = () => {
     localStorage.removeItem("token");
@@ -53,11 +61,18 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        logout,
+        updateProfile,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
 };
 
-// Custom hook
 export const useAuth = () => useContext(AuthContext);

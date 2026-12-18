@@ -4,6 +4,7 @@ const router = express.Router();
 const {
   getMyProfile,
   updateMyProfile,
+  changeMyPassword,
   getAllUsers,
   getUserById,
   updateUserStatus,
@@ -14,6 +15,7 @@ const { protect, adminOnly } = require("../middleware/auth");
 // Normal user routes
 router.get("/profile", protect, getMyProfile);
 router.put("/profile", protect, updateMyProfile);
+router.put("/change-password", protect, changeMyPassword);
 
 // Admin-only routes
 router.get("/", protect, adminOnly, getAllUsers);
