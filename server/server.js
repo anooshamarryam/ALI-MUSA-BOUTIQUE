@@ -16,15 +16,23 @@ app.use(express.urlencoded({ extended: true }));
 // Static folder for uploaded images
 app.use("/uploads", express.static("uploads"));
 
-// Import Routes
+// Import Existing Routes
 const authRoutes = require("./routes/authRoutes");
 const productRoutes = require("./routes/productRoutes");
 const userRoutes = require("./routes/userRoutes");
+
+// Import Khadija's Routes
+const reviewRoutes = require("./routes/reviewRoutes");
+const inquiryRoutes = require("./routes/inquiryRoutes");
 
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/users", userRoutes);
+
+// Reviews and Inquiries Routes
+app.use("/api/reviews", reviewRoutes);
+app.use("/api/inquiries", inquiryRoutes);
 
 // Home Route
 app.get("/", (req, res) => {
