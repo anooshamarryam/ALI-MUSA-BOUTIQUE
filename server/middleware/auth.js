@@ -25,9 +25,10 @@ const protect = async (req, res, next) => {
     }
 
     req.user = user;
-
     next();
   } catch (error) {
+    console.log("AUTH ERROR:", error);
+
     return res.status(401).json({
       message: "Invalid or expired token",
     });
@@ -45,7 +46,6 @@ const adminOnly = (req, res, next) => {
   });
 };
 
-// Export middleware
 module.exports = {
   protect,
   adminOnly,

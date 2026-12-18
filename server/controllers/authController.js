@@ -1,115 +1,99 @@
 const User = require("../models/User");
-const bcrypt = require("bcryptjs");
 const generateToken = require("../utils/generateToken");
 
-// REGISTER USER
-const registerUser = async (req, res, next) => {
+// Register User
+const registerUser = async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
     // Check required fields
     if (!name || !email || !password) {
       return res.status(400).json({
-        message: "All fields are required",
+        message: "Please provide name, email and password",
       });
     }
 
-    // Check password length
-    if (password.length < 8) {
+    // Check if user already exists
+    const userExists = await User.findOne({ email });
+
+    if (userExists) {
       return res.status(400).json({
-        message: "Password must be at least 8 characters",
+        message: "User already exists",
       });
     }
 
-    // Check existing email
-    const existingUser = await User.findOne({
-      email: email.toLowerCase(),
-    });
-
-    if (existingUser) {
-      return res.status(409).json({
-        message: "Email already registered",
-      });
-    }
-
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Create user
+    // Create new user (public registration is always user role)
     const user = await User.create({
       name,
-      email: email.toLowerCase(),
-      password: hashedPassword,
+      email,
+      password,
+      role: "user",
     });
 
-    // Generate login token
-    const token = generateToken(user._id);
-
     res.status(201).json({
-      message: "Registration successful",
-      token,
+      message: "User registered successfully",
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
         role: user.role,
       },
+      token: generateToken(user._id),
     });
   } catch (error) {
-    next(error);
+    console.log("REGISTER ERROR:", error);
+
+    res.status(500).json({
+      message: "Server error during registration",
+    });
   }
 };
 
-// LOGIN USER
-const loginUser = async (req, res, next) => {
+// Login User
+const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({
-        message: "Email and password are required",
+        message: "Please provide email and password",
       });
     }
 
     // Find user
-    const user = await User.findOne({
-      email: email.toLowerCase(),
-    }).select("+password");
+    const user = await User.findOne({ email }).select("+password");
 
-    if (!user || !user.isActive) {
+    if (!user || !(await user.matchPassword(password))) {
       return res.status(401).json({
         message: "Invalid email or password",
       });
     }
 
-    // Compare passwords
-    const isMatch = await bcrypt.compare(password, user.password);
-
-    if (!isMatch) {
+    if (!user.isActive) {
       return res.status(401).json({
-        message: "Invalid email or password",
+        message: "Your account is inactive",
       });
     }
-
-    // Generate token
-    const token = generateToken(user._id);
 
     res.status(200).json({
       message: "Login successful",
-      token,
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
         role: user.role,
       },
+      token: generateToken(user._id),
     });
   } catch (error) {
-    next(error);
+    console.log("LOGIN ERROR:", error);
+
+    res.status(500).json({
+      message: "Server error during login",
+    });
   }
 };
 
-// Export functions
 module.exports = {
   registerUser,
   loginUser,
