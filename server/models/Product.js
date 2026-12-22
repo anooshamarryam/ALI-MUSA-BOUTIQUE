@@ -19,29 +19,48 @@ const productSchema = new mongoose.Schema(
       min: 0,
     },
 
-    // Product Category connected with Category Model
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",
       required: true,
     },
 
-    // Product Image
     image: {
       type: String,
       default: "",
     },
 
-    stock: {
-      type: Number,
-      default: 0,
-      min: 0,
+    // Additional product images
+    images: {
+      type: [String],
+      default: [],
     },
 
-    // Featured Product
+    // Separate stock for each size
+    sizes: [
+      {
+        size: {
+          type: String,
+          enum: ["XS", "S", "M", "L", "XL", "XXL"],
+          required: true,
+        },
+
+        stock: {
+          type: Number,
+          default: 0,
+          min: 0,
+        },
+      },
+    ],
+
     isFeatured: {
       type: Boolean,
       default: false,
+    },
+
+    isActive: {
+      type: Boolean,
+      default: true,
     },
   },
   {

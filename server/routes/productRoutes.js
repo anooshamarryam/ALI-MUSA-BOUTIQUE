@@ -1,33 +1,33 @@
 const express = require("express");
 const router = express.Router();
 
-const upload = require("../middleware/upload");
-const { protect, adminOnly } = require("../middleware/auth");
-
 const {
-  createProduct,
   getProducts,
   getProductById,
+  createProduct,
   updateProduct,
   deleteProduct,
   searchProducts,
   getFeaturedProducts,
 } = require("../controllers/productController");
 
+const { protect, adminOnly } = require("../middleware/auth");
+const upload = require("../middleware/upload");
+
 // Public routes
-router.get("/", getProducts);
-router.get("/search", searchProducts);
 router.get("/featured", getFeaturedProducts);
+router.get("/search", searchProducts);
+router.get("/", getProducts);
 router.get("/:id", getProductById);
 
-// Admin routes
-// Add product with image upload
-router.post("/", protect, adminOnly, upload.single("image"), createProduct);
+// Admin routes: single main image + multiple additional images
+const productImages = upload.fields([
+  { name: "image", maxCount: 1 },
+  { name: "images", maxCount: 5 },
+]);
 
-// Update product with image upload
-router.put("/:id", protect, adminOnly, upload.single("image"), updateProduct);
-
-// Delete product
+router.post("/", protect, adminOnly, productImages, createProduct);
+router.put("/:id", protect, adminOnly, productImages, updateProduct);
 router.delete("/:id", protect, adminOnly, deleteProduct);
 
 module.exports = router;

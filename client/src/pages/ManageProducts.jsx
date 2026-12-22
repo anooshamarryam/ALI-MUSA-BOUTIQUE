@@ -1,275 +1,342 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
-import "./ManageProducts.css";
 
-function ManageProducts() {
+const initialSizes = [
+  { size: "XS", stock: 0 },
+  { size: "S", stock: 0 },
+  { size: "M", stock: 0 },
+  { size: "L", stock: 0 },
+  { size: "XL", stock: 0 },
+  { size: "XXL", stock: 0 },
+];
+
+export default function ManageProducts() {
   const [products, setProducts] = useState([]);
-
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [price, setPrice] = useState("");
-  const [category, setCategory] = useState("");
-  const [stock, setStock] = useState("");
-  const [image, setImage] = useState(null);
-
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
-  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const fetchProducts = async () => {
-    try {
-      const response = await api.get("/products");
-      setProducts(response.data);
-    } catch (err) {
-      setError("Unable to load products.");
-    }
-  };
+  const [form, setForm] = useState({
+    name: "",
+    description: "",
+    price: "",
+    category: "",
+    image: null,
+    images: [],
+    sizes: initialSizes,
+    isFeatured: false,
+  });
 
-  useEffect(() => {
-    fetchProducts();
-  }, []);
-
-  const resetForm = () => {
-    setName("");
-    setDescription("");
-    setPrice("");
-    setCategory("");
-    setStock("");
-    setImage(null);
-    setEditingId(null);
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    setMessage("");
-    setError("");
-
+  const loadData = async () => {
     try {
       setLoading(true);
 
-      const formData = new FormData();
+      const [productRes, categoryRes] = await Promise.all([
+        api.get("/products"),
+        api.get("/categories"),
+      ]);
 
-      formData.append("name", name);
-      formData.append("description", description);
-      formData.append("price", price);
-      formData.append("category", category);
-      formData.append("stock", stock || 0);
-
-      if (image) {
-        formData.append("image", image);
-      }
-
-      if (editingId) {
-        await api.put(`/products/${editingId}`, formData);
-        setMessage("Product updated successfully!");
-      } else {
-        await api.post("/products", formData);
-        setMessage("Product added successfully!");
-      }
-
-      resetForm();
-      await fetchProducts();
+      setProducts(productRes.data);
+      setCategories(categoryRes.data);
     } catch (err) {
-      setError(err.response?.data?.message || "Something went wrong.");
+      setError("Unable to load products or categories.");
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+
+  const handleStockChange = (index, value) => {
+    const updatedSizes = [...form.sizes];
+
+    updatedSizes[index].stock = Math.max(0, Number(value));
+
+    setForm((prev) => ({
+      ...prev,
+      sizes: updatedSizes,
+    }));
+  };
+
+  const resetForm = () => {
+    setEditingId(null);
+
+    setForm({
+      name: "",
+      description: "",
+      price: "",
+      category: "",
+      image: null,
+      images: [],
+      sizes: initialSizes.map((item) => ({ ...item })),
+      isFeatured: false,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      setError("");
+      setMessage("");
+
+      if (!form.category) {
+        setError("Please select a category.");
+        return;
+      }
+
+      const formData = new FormData();
+
+      formData.append("name", form.name);
+      formData.append("description", form.description);
+      formData.append("price", form.price);
+      formData.append("category", form.category);
+      formData.append("sizes", JSON.stringify(form.sizes));
+      formData.append("isFeatured", String(form.isFeatured));
+
+      if (form.image) {
+        formData.append("image", form.image);
+      }
+
+      form.images.forEach((file) => {
+        formData.append("images", file);
+      });
+
+      if (editingId) {
+        await api.put(`/products/${editingId}`, formData);
+        setMessage("Product updated successfully!");
+      } else {
+        if (!form.image) {
+          setError("Please select a main product image.");
+          return;
+        }
+
+        await api.post("/products", formData);
+        setMessage("Product added successfully!");
+      }
+
+      resetForm();
+      await loadData();
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to save product.");
+    }
+  };
+
   const handleEdit = (product) => {
     setEditingId(product._id);
-    setName(product.name);
-    setDescription(product.description);
-    setPrice(product.price);
-    setCategory(product.category);
-    setStock(product.stock);
-    setImage(null);
 
-    setMessage("");
-    setError("");
+    setForm({
+      name: product.name || "",
+      description: product.description || "",
+      price: product.price || "",
+      category: product.category?._id || product.category || "",
+      image: null,
+      images: [],
+      sizes: initialSizes.map((item) => {
+        const existing = product.sizes?.find((s) => s.size === item.size);
+
+        return {
+          size: item.size,
+          stock: existing ? existing.stock : 0,
+        };
+      }),
+      isFeatured: Boolean(product.isFeatured),
+    });
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleDelete = async (id) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this product?",
-    );
-
-    if (!confirmDelete) return;
+    if (!window.confirm("Are you sure you want to delete this product?")) {
+      return;
+    }
 
     try {
-      setMessage("");
-      setError("");
-
       await api.delete(`/products/${id}`);
-
       setMessage("Product deleted successfully!");
-      await fetchProducts();
+      await loadData();
     } catch (err) {
-      setError(err.response?.data?.message || "Product deletion failed.");
+      setError("Unable to delete product.");
     }
   };
 
+  if (loading) {
+    return <div className="manage-products-page">Loading products...</div>;
+  }
+
   return (
-    <div className="manage-products-page">
-      <header className="products-header">
-        <div>
-          <h1>ALI MUSA BOUTIQUE</h1>
-          <p>Admin Panel / Product Management</p>
-        </div>
+    <main className="manage-products-page">
+      <header className="manage-products-header">
+        <span>ALI MUSA BOUTIQUE</span>
+        <h1>Manage Products</h1>
+        <p>Add products, manage sizes and control inventory.</p>
       </header>
 
-      <section className="product-form-section">
-        <h2>{editingId ? "Edit Product" : "Add New Product"}</h2>
+      {message && <p className="product-success">{message}</p>}
+      {error && <p className="product-error">{error}</p>}
 
-        {message && <p className="product-success-message">{message}</p>}
+      <section className="manage-product-form">
+        <h2>{editingId ? "Update Product" : "Add New Product"}</h2>
 
-        {error && <p className="product-error-message">{error}</p>}
+        <form onSubmit={handleSubmit}>
+          <label>Product Name</label>
+          <input
+            name="name"
+            value={form.name}
+            onChange={handleChange}
+            required
+          />
 
-        <form className="product-form" onSubmit={handleSubmit}>
-          <div className="product-field">
-            <label>Product Name</label>
+          <label>Description</label>
+          <textarea
+            name="description"
+            value={form.description}
+            onChange={handleChange}
+            required
+          />
+
+          <label>Price (Rs.)</label>
+          <input
+            type="number"
+            name="price"
+            min="0"
+            value={form.price}
+            onChange={handleChange}
+            required
+          />
+
+          <label>Category</label>
+          <select
+            name="category"
+            value={form.category}
+            onChange={handleChange}
+            required
+          >
+            <option value="">Select Category</option>
+            {categories.map((category) => (
+              <option key={category._id} value={category._id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+
+          <label>Main Product Image</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) =>
+              setForm((prev) => ({
+                ...prev,
+                image: e.target.files[0] || null,
+              }))
+            }
+            required={!editingId}
+          />
+
+          <label>Additional Images (Maximum 5)</label>
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(e) =>
+              setForm((prev) => ({
+                ...prev,
+                images: Array.from(e.target.files).slice(0, 5),
+              }))
+            }
+          />
+
+          <div className="manage-size-section">
+            <h3>Size-wise Stock</h3>
+
+            <div className="manage-size-grid">
+              {form.sizes.map((item, index) => (
+                <div className="manage-size-field" key={item.size}>
+                  <label>{item.size}</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={item.stock}
+                    onChange={(e) => handleStockChange(index, e.target.value)}
+                  />
+                  <small>{item.stock > 0 ? "In Stock" : "Sold Out"}</small>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <label className="featured-checkbox">
             <input
-              type="text"
-              placeholder="Enter product name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
+              type="checkbox"
+              name="isFeatured"
+              checked={form.isFeatured}
+              onChange={handleChange}
             />
-          </div>
+            Featured Product
+          </label>
 
-          <div className="product-field">
-            <label>Category</label>
-            <input
-              type="text"
-              placeholder="Bridal, Casual, Party Wear"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="product-field">
-            <label>Price (Rs.)</label>
-            <input
-              type="number"
-              min="0"
-              placeholder="Enter price"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="product-field">
-            <label>Stock Quantity</label>
-            <input
-              type="number"
-              min="0"
-              placeholder="Enter stock"
-              value={stock}
-              onChange={(e) => setStock(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="product-field full-width">
-            <label>Description</label>
-            <textarea
-              placeholder="Write product description..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="product-field full-width">
-            <label>Product Image</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setImage(e.target.files[0] || null)}
-            />
-          </div>
-
-          <div className="product-form-actions">
-            <button
-              type="submit"
-              className="product-submit-btn"
-              disabled={loading}
-            >
-              {loading
-                ? "Please Wait..."
-                : editingId
-                  ? "Update Product"
-                  : "Add Product"}
+          <div className="manage-product-actions">
+            <button type="submit">
+              {editingId ? "Update Product" : "Add Product"}
             </button>
 
             {editingId && (
-              <button
-                type="button"
-                className="product-cancel-btn"
-                onClick={resetForm}
-              >
-                Cancel Edit
+              <button type="button" onClick={resetForm}>
+                Cancel
               </button>
             )}
           </div>
         </form>
       </section>
 
-      <section className="all-products-section">
-        <h2>All Products ({products.length})</h2>
+      <section className="manage-product-list">
+        <h2>Existing Products</h2>
 
         {products.length === 0 ? (
-          <div className="no-products">No products available.</div>
+          <p>No products available.</p>
         ) : (
-          <div className="products-grid">
-            {products.map((product) => (
-              <div className="product-card" key={product._id}>
-                {product.image && (
-                  <img
-                    src={`http://localhost:5000${product.image}`}
-                    alt={product.name}
-                  />
-                )}
+          products.map((product) => (
+            <article className="manage-product-row" key={product._id}>
+              <div>
+                <h3>{product.name}</h3>
+                <p>Rs. {Number(product.price).toLocaleString("en-PK")}</p>
 
-                <div className="product-card-content">
-                  <h3>{product.name}</h3>
-
-                  <p>{product.description}</p>
-
-                  <p className="product-price">Rs. {product.price}</p>
-
-                  <p>Category: {product.category}</p>
-                  <p>Stock: {product.stock}</p>
-
-                  <div className="product-card-actions">
-                    <button
-                      className="product-edit-btn"
-                      onClick={() => handleEdit(product)}
-                    >
-                      Edit
-                    </button>
-
-                    <button
-                      className="product-delete-btn"
-                      onClick={() => handleDelete(product._id)}
-                    >
-                      Delete
-                    </button>
-                  </div>
+                <div className="manage-product-sizes">
+                  {(product.sizes || []).map((size) => (
+                    <span key={size.size}>
+                      {size.size}:{" "}
+                      {size.stock > 0 ? `${size.stock} available` : "Sold Out"}
+                    </span>
+                  ))}
                 </div>
               </div>
-            ))}
-          </div>
+
+              <div className="manage-product-actions">
+                <button type="button" onClick={() => handleEdit(product)}>
+                  Edit
+                </button>
+
+                <button type="button" onClick={() => handleDelete(product._id)}>
+                  Delete
+                </button>
+              </div>
+            </article>
+          ))
         )}
       </section>
-    </div>
+    </main>
   );
 }
-
-export default ManageProducts;
