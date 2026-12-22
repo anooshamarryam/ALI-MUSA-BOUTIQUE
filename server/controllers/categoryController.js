@@ -1,12 +1,11 @@
-
 const Category = require("../models/Category");
 
 // Get all active categories
 const getCategories = async (req, res, next) => {
   try {
     const categories = await Category.find({
-      isActive: true
-    });
+      isActive: true,
+    }).sort({ createdAt: -1 });
 
     res.status(200).json(categories);
   } catch (error) {
@@ -21,7 +20,7 @@ const getCategoryById = async (req, res, next) => {
 
     if (!category) {
       return res.status(404).json({
-        message: "Category not found"
+        message: "Category not found",
       });
     }
 
@@ -34,21 +33,23 @@ const getCategoryById = async (req, res, next) => {
 // Add new category
 const createCategory = async (req, res, next) => {
   try {
-    const {
-      name,
-      description,
-      image
-    } = req.body;
+    const { name, description } = req.body;
+
+    if (!name || !name.trim()) {
+      return res.status(400).json({
+        message: "Category name is required.",
+      });
+    }
 
     const category = await Category.create({
-      name,
-      description,
-      image
+      name: name.trim(),
+      description: description || "",
+      image: req.file ? `uploads/Categories/${req.file.filename}` : "",
     });
 
     res.status(201).json({
       message: "Category added successfully",
-      category
+      category,
     });
   } catch (error) {
     next(error);
@@ -58,24 +59,34 @@ const createCategory = async (req, res, next) => {
 // Update category
 const updateCategory = async (req, res, next) => {
   try {
+    const updateData = {
+      name: req.body.name,
+      description: req.body.description,
+    };
+
+    // Replace image only if a new one is uploaded
+    if (req.file) {
+      updateData.image = `uploads/Categories/${req.file.filename}`;
+    }
+
     const category = await Category.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      updateData,
       {
         new: true,
-        runValidators: true
-      }
+        runValidators: true,
+      },
     );
 
     if (!category) {
       return res.status(404).json({
-        message: "Category not found"
+        message: "Category not found",
       });
     }
 
     res.status(200).json({
       message: "Category updated successfully",
-      category
+      category,
     });
   } catch (error) {
     next(error);
@@ -88,17 +99,17 @@ const deleteCategory = async (req, res, next) => {
     const category = await Category.findByIdAndUpdate(
       req.params.id,
       { isActive: false },
-      { new: true }
+      { new: true },
     );
 
     if (!category) {
       return res.status(404).json({
-        message: "Category not found"
+        message: "Category not found",
       });
     }
 
     res.status(200).json({
-      message: "Category deactivated successfully"
+      message: "Category deactivated successfully",
     });
   } catch (error) {
     next(error);
@@ -110,5 +121,5 @@ module.exports = {
   getCategoryById,
   createCategory,
   updateCategory,
-  deleteCategory
+  deleteCategory,
 };

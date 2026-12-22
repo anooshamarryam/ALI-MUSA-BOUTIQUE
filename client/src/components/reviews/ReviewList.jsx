@@ -1,27 +1,44 @@
-
-function ReviewList({ reviews }) {
+function ReviewList({ reviews = [] }) {
   return (
-    <div>
-      <h2>Customer Reviews</h2>
+    <section className="customer-review-list">
+      <div className="review-list-grid">
+        {reviews.map((review, index) => (
+          <article className="customer-review-card" key={review._id || index}>
+            <div className="review-card-top">
+              <div className="review-customer-avatar">
+                {review.name?.charAt(0).toUpperCase() || "C"}
+              </div>
 
-      {reviews.length === 0 ? (
-        <p>No reviews available yet.</p>
-      ) : (
-        reviews.map((review, index) => (
-          <div key={index}>
-            <h3>{review.name}</h3>
+              <div className="review-customer-info">
+                <h3>{review.name}</h3>
+                <span>Valued Customer</span>
+              </div>
 
-            <p>
-              Rating: {"★".repeat(review.rating)}
-            </p>
+              <span className="review-quote-mark">“</span>
+            </div>
 
-            <p>{review.comment}</p>
+            <div
+              className="review-card-stars"
+              aria-label={`${review.rating} out of 5 stars`}
+            >
+              {"★".repeat(Math.min(5, Math.max(0, Number(review.rating) || 0)))}
+              <span className="review-empty-stars">
+                {"★".repeat(
+                  5 - Math.min(5, Math.max(0, Number(review.rating) || 0)),
+                )}
+              </span>
+            </div>
 
-            <hr />
-          </div>
-        ))
-      )}
-    </div>
+            <p className="review-card-comment">{review.comment}</p>
+
+            <div className="review-card-footer">
+              <span>ALI MUSA BOUTIQUE</span>
+              <span className="review-card-decoration">✦</span>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 

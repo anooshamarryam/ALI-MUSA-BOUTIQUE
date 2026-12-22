@@ -9,7 +9,10 @@ dotenv.config();
 
 const app = express();
 
-// Middleware
+// =====================================
+// MIDDLEWARE
+// =====================================
+
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -17,39 +20,98 @@ app.use(express.urlencoded({ extended: true }));
 // Static folder for uploaded images
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// Import Existing Routes
+// =====================================
+// IMPORT ROUTES
+// =====================================
+
 const authRoutes = require("./routes/authRoutes");
 const productRoutes = require("./routes/productRoutes");
 const userRoutes = require("./routes/userRoutes");
 
-// Import Khadija's Routes
 const reviewRoutes = require("./routes/reviewRoutes");
 const inquiryRoutes = require("./routes/inquiryRoutes");
-
-// Import Aqsa's Routes
 const categoryRoutes = require("./routes/categoryRoutes");
 
-// API Routes
+const cartRoutes = require("./routes/cartRoutes");
+const wishlistRoutes = require("./routes/wishlistRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+
+// =====================================
+// CHECK ALL ROUTES
+// =====================================
+
+const routes = {
+  authRoutes,
+  productRoutes,
+  userRoutes,
+  reviewRoutes,
+  inquiryRoutes,
+  categoryRoutes,
+  cartRoutes,
+  wishlistRoutes,
+  orderRoutes,
+};
+
+console.log("\n========== ROUTE CHECK ==========");
+
+let invalidRoute = false;
+
+Object.entries(routes).forEach(([name, route]) => {
+  const valid = typeof route === "function";
+
+  console.log(`${name}: ${typeof route} ${valid ? "✓" : "✗"}`);
+
+  if (!valid) {
+    invalidRoute = true;
+  }
+});
+
+console.log("=================================\n");
+
+if (invalidRoute) {
+  throw new Error(
+    "Invalid route export found. Check the route file showing ✗ above.",
+  );
+}
+
+// =====================================
+// API ROUTES
+// =====================================
+
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/users", userRoutes);
+
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/inquiries", inquiryRoutes);
 app.use("/api/categories", categoryRoutes);
 
-// Home Route
+app.use("/api/cart", cartRoutes);
+app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/orders", orderRoutes);
+
+// =====================================
+// HOME ROUTE
+// =====================================
+
 app.get("/", (req, res) => {
   res.send("ALI MUSA BOUTIQUE API is running!");
 });
 
-// Not Found Middleware
+// =====================================
+// NOT FOUND MIDDLEWARE
+// =====================================
+
 app.use((req, res) => {
   res.status(404).json({
     message: "Route not found",
   });
 });
 
-// Start Server
+// =====================================
+// START SERVER
+// =====================================
+
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
@@ -58,9 +120,11 @@ const startServer = async () => {
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
+      console.log("MongoDB Connected Successfully");
+      console.log("All API routes loaded successfully");
     });
   } catch (error) {
-    console.log("Server startup error:", error.message);
+    console.log("Server startup error:", error);
     process.exit(1);
   }
 };

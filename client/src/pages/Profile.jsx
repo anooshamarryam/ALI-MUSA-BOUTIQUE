@@ -40,7 +40,6 @@ function Profile() {
     setMessage("");
     setError("");
 
-    // Password fields are optional
     const changingPassword = currentPassword || newPassword || confirmPassword;
 
     if (changingPassword) {
@@ -63,10 +62,8 @@ function Profile() {
     try {
       setSaving(true);
 
-      // Update name and email
       await updateProfile({ name, email });
 
-      // Update password only if password fields are filled
       if (changingPassword) {
         await api.put("/users/change-password", {
           currentPassword,
@@ -88,144 +85,259 @@ function Profile() {
   };
 
   const handleCancel = () => {
-    setName(user.name || "");
-    setEmail(user.email || "");
+    setName(user?.name || "");
+    setEmail(user?.email || "");
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
     setError("");
     setMessage("");
+    setShowPasswords(false);
     setIsEditing(false);
   };
 
+  const initials = (user?.name || "AM")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+
   return (
-    <div style={{ padding: "30px" }}>
-      <h1>ALI MUSA BOUTIQUE</h1>
-      <h2>My Profile</h2>
+    <main className="profile-page">
+      <header className="profile-page-header">
+        <span className="profile-eyebrow">ALI MUSA BOUTIQUE</span>
+        <h1>My Account</h1>
+        <p>Manage your personal information and account settings.</p>
+      </header>
 
       {user ? (
-        <div>
-          {isEditing ? (
-            <form onSubmit={handleUpdate}>
-              <h3>Edit Personal Information</h3>
+        <div className="profile-layout">
+          <aside className="profile-sidebar">
+            <div className="profile-avatar">{initials}</div>
 
-              <label>Name:</label>
-              <br />
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
+            <h2>{user.name}</h2>
+            <p className="profile-sidebar-email">{user.email}</p>
 
-              <br />
-              <br />
+            <span className="profile-role">
+              {user.role === "admin" ? "Administrator" : "Valued Customer"}
+            </span>
 
-              <label>Email:</label>
-              <br />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
+            <div className="profile-sidebar-divider"></div>
 
-              <hr />
+            <p className="profile-sidebar-caption">Your personal account</p>
+          </aside>
 
-              <h3>Change Password (Optional)</h3>
+          <section className="profile-main-card">
+            <div className="profile-card-heading">
+              <div>
+                <span className="profile-eyebrow">ACCOUNT DETAILS</span>
+                <h2>
+                  {isEditing ? "Edit Your Profile" : "Personal Information"}
+                </h2>
+              </div>
 
-              <label>Current Password:</label>
-              <br />
-              <input
-                type={showPasswords ? "text" : "password"}
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Enter current password"
-              />
+              {!isEditing && (
+                <button
+                  type="button"
+                  className="profile-edit-button"
+                  onClick={() => {
+                    setMessage("");
+                    setError("");
+                    setIsEditing(true);
+                  }}
+                >
+                  Edit Profile
+                </button>
+              )}
+            </div>
 
-              <br />
-              <br />
+            {isEditing ? (
+              <form onSubmit={handleUpdate} className="profile-form">
+                <div className="profile-form-section">
+                  <h3>Personal Details</h3>
 
-              <label>New Password:</label>
-              <br />
-              <input
-                type={showPasswords ? "text" : "password"}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Enter new password"
-              />
+                  <div className="profile-form-grid">
+                    <div className="profile-field">
+                      <label htmlFor="profile-name">Full Name</label>
+                      <input
+                        id="profile-name"
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        required
+                      />
+                    </div>
 
-              <br />
-              <br />
+                    <div className="profile-field">
+                      <label htmlFor="profile-email">Email Address</label>
+                      <input
+                        id="profile-email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
 
-              <label>Confirm New Password:</label>
-              <br />
-              <input
-                type={showPasswords ? "text" : "password"}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Confirm new password"
-              />
+                <div className="profile-form-divider"></div>
 
-              <br />
-              <br />
+                <div className="profile-form-section">
+                  <span className="profile-eyebrow">OPTIONAL</span>
+                  <h3>Change Password</h3>
 
-              <label>
-                <input
-                  type="checkbox"
-                  checked={showPasswords}
-                  onChange={(e) => setShowPasswords(e.target.checked)}
-                />
-                Show Passwords
-              </label>
+                  <p className="profile-form-hint">
+                    Leave these fields empty if you don't want to change your
+                    password.
+                  </p>
 
-              <br />
-              <br />
+                  <div className="profile-password-grid">
+                    <div className="profile-field">
+                      <label htmlFor="current-password">Current Password</label>
+                      <input
+                        id="current-password"
+                        type={showPasswords ? "text" : "password"}
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        placeholder="Enter current password"
+                      />
+                    </div>
 
-              <button type="submit" disabled={saving}>
-                {saving ? "Saving..." : "Save Changes"}
-              </button>
+                    <div className="profile-field">
+                      <label htmlFor="new-password">New Password</label>
+                      <input
+                        id="new-password"
+                        type={showPasswords ? "text" : "password"}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder="Enter new password"
+                      />
+                    </div>
 
-              <button type="button" onClick={handleCancel}>
-                Cancel
-              </button>
-            </form>
-          ) : (
-            <div>
-              <p>
-                <strong>Name:</strong> {user.name}
-              </p>
-              <p>
-                <strong>Email:</strong> {user.email}
-              </p>
-              <p>
-                <strong>Role:</strong> {user.role}
-              </p>
+                    <div className="profile-field profile-confirm-field">
+                      <label htmlFor="confirm-password">
+                        Confirm New Password
+                      </label>
+                      <input
+                        id="confirm-password"
+                        type={showPasswords ? "text" : "password"}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Confirm new password"
+                      />
+                    </div>
+                  </div>
+
+                  <label className="profile-show-password">
+                    <input
+                      type="checkbox"
+                      checked={showPasswords}
+                      onChange={(e) => setShowPasswords(e.target.checked)}
+                    />
+                    Show Passwords
+                  </label>
+                </div>
+
+                {error && (
+                  <p
+                    className="profile-feedback profile-feedback-error"
+                    role="alert"
+                  >
+                    {error}
+                  </p>
+                )}
+
+                {message && (
+                  <p
+                    className="profile-feedback profile-feedback-success"
+                    role="status"
+                  >
+                    {message}
+                  </p>
+                )}
+
+                <div className="profile-form-actions">
+                  <button
+                    type="submit"
+                    className="profile-save-button"
+                    disabled={saving}
+                  >
+                    {saving ? "Saving..." : "Save Changes"}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="profile-cancel-button"
+                    onClick={handleCancel}
+                    disabled={saving}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="profile-information">
+                <div className="profile-info-row">
+                  <span>Full Name</span>
+                  <strong>{user.name || "Not provided"}</strong>
+                </div>
+
+                <div className="profile-info-row">
+                  <span>Email Address</span>
+                  <strong>{user.email || "Not provided"}</strong>
+                </div>
+
+                <div className="profile-info-row">
+                  <span>Account Type</span>
+                  <strong>
+                    {user.role === "admin" ? "Administrator" : "Customer"}
+                  </strong>
+                </div>
+
+                {message && (
+                  <p
+                    className="profile-feedback profile-feedback-success"
+                    role="status"
+                  >
+                    {message}
+                  </p>
+                )}
+
+                {error && (
+                  <p
+                    className="profile-feedback profile-feedback-error"
+                    role="alert"
+                  >
+                    {error}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="profile-logout-section">
+              <div>
+                <h3>Sign Out</h3>
+                <p>Sign out securely from your boutique account.</p>
+              </div>
 
               <button
-                onClick={() => {
-                  setMessage("");
-                  setError("");
-                  setIsEditing(true);
-                }}
+                type="button"
+                className="profile-logout-button"
+                onClick={handleLogout}
               >
-                Edit Profile
+                Logout
               </button>
             </div>
-          )}
-
-          {message && <p style={{ color: "green" }}>{message}</p>}
-
-          {error && <p style={{ color: "red" }}>{error}</p>}
-
-          <br />
-
-          <button onClick={handleLogout}>Logout</button>
+          </section>
         </div>
       ) : (
-        <p>User information not available.</p>
+        <p className="profile-unavailable">
+          User information is not available.
+        </p>
       )}
-    </div>
+    </main>
   );
 }
 

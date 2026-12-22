@@ -1,19 +1,21 @@
-
 function StarRating({ rating, setRating }) {
   return (
-    <div>
+    <div
+      className="boutique-star-rating"
+      role="radiogroup"
+      aria-label="Select your rating"
+    >
       {[1, 2, 3, 4, 5].map((star) => (
-        <span
+        <button
           key={star}
+          type="button"
+          className={`boutique-rating-star ${star <= rating ? "active" : ""}`}
           onClick={() => setRating(star)}
-          style={{
-            cursor: "pointer",
-            fontSize: "30px",
-            color: star <= rating ? "orange" : "gray"
-          }}
+          aria-label={`${star} star${star > 1 ? "s" : ""}`}
+          aria-pressed={rating === star}
         >
           ★
-        </span>
+        </button>
       ))}
     </div>
   );

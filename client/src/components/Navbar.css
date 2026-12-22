@@ -1,28 +1,221 @@
-
-.navbar {
+.luxury-navbar {
+  width: 100%;
+  min-height: 88px;
+  padding: 14px 5%;
+  background: #fffdf8;
+  border-bottom: 1px solid #e8dcc9;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  background-color: #f8d7e3;
-  padding: 15px 30px;
-}
-
-.navbar h2 {
-  color: #8b3a62;
-  margin: 0;
-}
-
-.nav-links {
-  display: flex;
+  justify-content: space-between;
   gap: 25px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 3px 15px rgba(60, 25, 35, 0.05);
 }
 
-.nav-links a {
+.brand-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #581c2c;
   text-decoration: none;
-  color: #8b3a62;
-  font-weight: bold;
+  flex-shrink: 0;
 }
 
-.nav-links a:hover {
-  color: #d63384;
+.brand-main {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.brand-sub {
+  color: #b28b50;
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  margin-top: 2px;
+}
+
+.luxury-nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 23px;
+}
+
+.luxury-nav-links a {
+  color: #49343a;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.25s ease;
+  position: relative;
+}
+
+.luxury-nav-links a:hover {
+  color: #a77d3d;
+}
+
+.luxury-nav-links a::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 2px;
+  background: #b28b50;
+  bottom: -7px;
+  left: 0;
+  transition: width 0.25s ease;
+}
+
+.luxury-nav-links a:hover::after {
+  width: 100%;
+}
+
+.navbar-account {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.login-button {
+  display: inline-block;
+  padding: 10px 19px;
+  background: #581c2c;
+  color: #fffdf8;
+  border: 1px solid #581c2c;
+  border-radius: 3px;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  text-decoration: none;
+  transition: 0.25s ease;
+}
+
+.login-button:hover {
+  background: #b28b50;
+  border-color: #b28b50;
+  color: #fff;
+}
+
+.account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+  background: transparent;
+  color: #581c2c;
+  border: 1px solid #e8dcc9;
+  border-radius: 25px;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.account-trigger:hover {
+  background: #f7f1e7;
+  color: #581c2c;
+  border-color: #b28b50;
+}
+
+.account-avatar {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  background: #581c2c;
+  color: #fffdf8;
+  border-radius: 50%;
+  font-size: 13px;
+}
+
+.dropdown-arrow {
+  font-size: 9px;
+  color: #b28b50;
+}
+
+.account-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 190px;
+  padding: 8px;
+  background: #fffdf8;
+  border: 1px solid #e8dcc9;
+  border-radius: 5px;
+  box-shadow: 0 10px 30px rgba(50, 20, 30, 0.14);
+  display: flex;
+  flex-direction: column;
+}
+
+.account-menu a {
+  padding: 11px 12px;
+  color: #49343a;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  text-decoration: none;
+  border-radius: 3px;
+}
+
+.account-menu a:hover {
+  background: #f5eee3;
+  color: #8b3446;
+}
+
+.logout-button {
+  width: 100%;
+  margin-top: 5px;
+  padding: 11px 12px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-top: 1px solid #e8dcc9;
+  border-radius: 0;
+  color: #9b3440;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+
+.logout-button:hover {
+  background: #f8ecea;
+  color: #9b3440;
+}
+
+/* Tablet */
+@media (max-width: 1050px) {
+  .luxury-navbar {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .luxury-nav-links {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .luxury-navbar {
+    padding: 15px 12px;
+    gap: 15px;
+  }
+
+  .brand-main {
+    font-size: 19px;
+  }
+
+  .luxury-nav-links {
+    gap: 13px;
+  }
+
+  .luxury-nav-links a {
+    font-size: 12px;
+  }
+
+  .account-trigger {
+    font-size: 12px;
+  }
 }

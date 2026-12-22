@@ -1,113 +1,225 @@
-
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
 function Contact() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
     subject: "",
-    message: ""
+    message: "",
   });
 
   const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
 
   function handleChange(e) {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
+
+    setStatus("");
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
 
+    // Login required
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
+    setLoading(true);
+    setStatus("");
+
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/inquiries",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(formData)
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setStatus(data.message || "Message submission failed!");
-        return;
-      }
-
-      setStatus("Your message has been submitted successfully!");
-
-      setFormData({
-        name: "",
-        email: "",
-        subject: "",
-        message: ""
+      const response = await api.post("/inquiries", {
+        subject: formData.subject,
+        message: formData.message,
       });
 
+      setIsSuccess(true);
+
+      setStatus(
+        response.data.message ||
+          "Your inquiry has been submitted successfully!",
+      );
+
+      setFormData({
+        subject: "",
+        message: "",
+      });
     } catch (error) {
-      console.log("Error:", error);
-      setStatus("Backend connection failed!");
+      console.log("Inquiry Error:", error);
+
+      setIsSuccess(false);
+
+      if (error.response?.status === 401) {
+        setStatus("Please login again to submit your inquiry.");
+        navigate("/login");
+      } else {
+        setStatus(
+          error.response?.data?.message ||
+            "Message submission failed. Please try again.",
+        );
+      }
+    } finally {
+      setLoading(false);
     }
   }
 
   return (
-    <div>
-      <h2>Contact Us</h2>
+    <main className="boutique-contact-page">
+      <section className="contact-hero">
+        <span className="contact-eyebrow">WE ARE HERE FOR YOU</span>
 
-      <form onSubmit={handleSubmit}>
-        <label>Name:</label>
-        <input
-          type="text"
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-          required
-        />
+        <h1>Get in Touch</h1>
 
-        <br /><br />
+        <p>
+          Have a question or need assistance? We would love to hear from you.
+        </p>
 
-        <label>Email:</label>
-        <input
-          type="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-        />
+        <div className="contact-hero-decoration">
+          ✦ &nbsp; ALI MUSA BOUTIQUE &nbsp; ✦
+        </div>
+      </section>
 
-        <br /><br />
+      <section className="contact-content">
+        <div className="contact-info-panel">
+          <span className="contact-info-eyebrow">LET'S CONNECT</span>
 
-        <label>Subject:</label>
-        <input
-          type="text"
-          name="subject"
-          value={formData.subject}
-          onChange={handleChange}
-          required
-        />
+          <h2>We Would Love to Hear From You</h2>
 
-        <br /><br />
+          <p className="contact-info-description">
+            Whether you have a question about our collection, need assistance
+            with an order, or simply want to share your thoughts, feel free to
+            contact us.
+          </p>
 
-        <label>Message:</label>
-        <textarea
-          name="message"
-          value={formData.message}
-          onChange={handleChange}
-          required
-        />
+          <div className="contact-info-divider"></div>
 
-        <br /><br />
+          <div className="contact-info-item">
+            <div className="contact-info-icon">✉</div>
+            <div>
+              <h3>Email</h3>
+              <p>Send us your inquiry through our contact form.</p>
+            </div>
+          </div>
 
-        <button type="submit">Send Message</button>
-      </form>
+          <div className="contact-info-item">
+            <div className="contact-info-icon">♡</div>
+            <div>
+              <h3>Customer Care</h3>
+              <p>We are happy to help with your questions.</p>
+            </div>
+          </div>
 
-      <p>{status}</p>
-    </div>
+          <div className="contact-info-item">
+            <div className="contact-info-icon">✧</div>
+            <div>
+              <h3>Our Promise</h3>
+              <p>Your satisfaction is always important to us.</p>
+            </div>
+          </div>
+
+          <div className="contact-info-bottom">ALI MUSA BOUTIQUE</div>
+        </div>
+
+        <div className="contact-form-card">
+          <div className="contact-form-heading">
+            <span>CONTACT FORM</span>
+            <h2>Send Us a Message</h2>
+            <p>Fill out the form below and share your inquiry with us.</p>
+          </div>
+
+          {user ? (
+            <form className="boutique-contact-form" onSubmit={handleSubmit}>
+              <div className="contact-field">
+                <label>Customer Name</label>
+                <input type="text" value={user.name || ""} disabled />
+              </div>
+
+              <div className="contact-field">
+                <label>Email Address</label>
+                <input type="email" value={user.email || ""} disabled />
+              </div>
+
+              <div className="contact-field">
+                <label htmlFor="contact-subject">Subject</label>
+
+                <input
+                  id="contact-subject"
+                  type="text"
+                  name="subject"
+                  placeholder="What is your inquiry about?"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  maxLength={120}
+                  required
+                />
+              </div>
+
+              <div className="contact-field">
+                <label htmlFor="contact-message">Your Message</label>
+
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  placeholder="Write your message here..."
+                  value={formData.message}
+                  onChange={handleChange}
+                  rows="6"
+                  maxLength={2000}
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="contact-submit-button"
+                disabled={loading}
+              >
+                {loading ? "Sending Message..." : "Send Message"}
+                {!loading && <span> →</span>}
+              </button>
+
+              {status && (
+                <p
+                  className={`contact-status ${
+                    isSuccess
+                      ? "contact-status-success"
+                      : "contact-status-error"
+                  }`}
+                  role="status"
+                >
+                  {status}
+                </p>
+              )}
+            </form>
+          ) : (
+            <div className="contact-login-message">
+              <p>
+                Please login to your customer account before submitting an
+                inquiry.
+              </p>
+
+              <button
+                type="button"
+                className="contact-submit-button"
+                onClick={() => navigate("/login")}
+              >
+                Login to Continue →
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
   );
 }
 

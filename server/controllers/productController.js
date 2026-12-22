@@ -1,13 +1,38 @@
 const Product = require("../models/Product");
 
-// Add New Product with Image
+// Convert uploaded file into URL
+const getImagePath = (file) => {
+  return file ? `/uploads/Products/${file.filename}` : "";
+};
+
+// Parse sizes from FormData
+const parseSizes = (sizes) => {
+  if (!sizes) return [];
+
+  try {
+    return typeof sizes === "string" ? JSON.parse(sizes) : sizes;
+  } catch (error) {
+    return [];
+  }
+};
+
+// Create Product
 const createProduct = async (req, res, next) => {
   try {
+    const mainImage = req.files?.image?.[0];
+
+    const additionalImages = req.files?.images?.map(getImagePath) || [];
+
     const productData = {
       ...req.body,
-      image: req.file
-        ? `/uploads/Products/${req.file.filename}`
-        : req.body.image || "",
+
+      image: getImagePath(mainImage) || req.body.image || "",
+
+      images: additionalImages,
+
+      sizes: parseSizes(req.body.sizes),
+
+      isFeatured: req.body.isFeatured === "true",
     };
 
     const product = await Product.create(productData);
@@ -52,27 +77,44 @@ const getProductById = async (req, res, next) => {
   }
 };
 
-// Update Product with Image
+// Update Product
 const updateProduct = async (req, res, next) => {
   try {
-    const updateData = {
-      ...req.body,
-    };
-
-    if (req.file) {
-      updateData.image = `/uploads/Products/${req.file.filename}`;
-    }
-
-    const product = await Product.findByIdAndUpdate(req.params.id, updateData, {
-      new: true,
-      runValidators: true,
-    });
+    const product = await Product.findById(req.params.id);
 
     if (!product) {
       return res.status(404).json({
         message: "Product not found",
       });
     }
+
+    const mainImage = req.files?.image?.[0];
+
+    const additionalImages = req.files?.images?.map(getImagePath) || [];
+
+    const updateData = {
+      ...req.body,
+    };
+
+    if (mainImage) {
+      updateData.image = getImagePath(mainImage);
+    }
+
+    if (req.body.sizes !== undefined) {
+      updateData.sizes = parseSizes(req.body.sizes);
+    }
+
+    if (req.body.isFeatured !== undefined) {
+      updateData.isFeatured = req.body.isFeatured === "true";
+    }
+
+    if (additionalImages.length > 0) {
+      updateData.images = [...(product.images || []), ...additionalImages];
+    }
+
+    Object.assign(product, updateData);
+
+    await product.save();
 
     res.status(200).json({
       message: "Product updated successfully",
@@ -120,7 +162,7 @@ const searchProducts = async (req, res, next) => {
   }
 };
 
-// Get Featured Products
+// Featured Products
 const getFeaturedProducts = async (req, res, next) => {
   try {
     const products = await Product.find({
@@ -133,7 +175,6 @@ const getFeaturedProducts = async (req, res, next) => {
   }
 };
 
-// Export All Functions
 module.exports = {
   createProduct,
   getProducts,

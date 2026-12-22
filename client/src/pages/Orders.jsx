@@ -1,56 +1,227 @@
-
 import { useEffect, useState } from "react";
-
+import { useLocation } from "react-router-dom";
 import { getMyOrders } from "../services/shoppingService";
 
+const trackingSteps = ["Pending", "Processing", "Shipped", "Delivered"];
+
 export default function Orders() {
+  const location = useLocation();
 
   const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const loadOrders = async () => {
       try {
         const data = await getMyOrders();
-        setOrders(data);
-      } catch (error) {
-        console.log("Orders loading failed");
+        setOrders(Array.isArray(data) ? data : []);
+      } catch (err) {
+        setError(err.response?.data?.message || "Unable to load your orders.");
+      } finally {
+        setLoading(false);
       }
     };
 
     loadOrders();
   }, []);
 
+  const formatDate = (date) => {
+    return new Date(date).toLocaleDateString("en-PK", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  };
+
+  const formatPrice = (price) => {
+    return Number(price || 0).toLocaleString("en-PK");
+  };
+
+  const getTrackingIndex = (status) => {
+    return trackingSteps.indexOf(status);
+  };
+
+  if (loading) {
+    return (
+      <main className="orders-page">
+        <p className="orders-loading">Loading your orders...</p>
+      </main>
+    );
+  }
+
   return (
-    <div className="page">
+    <main className="orders-page">
+      <header className="orders-header">
+        <span className="checkout-eyebrow">ALI MUSA BOUTIQUE</span>
+        <h1>My Orders</h1>
+        <p>Follow your orders and stay updated on every delivery.</p>
+      </header>
 
-      <h1>My Orders</h1>
-
-      {orders.length === 0 ? (
-        <p>No orders found</p>
-      ) : (
-        orders.map((order) => (
-          <div className="product-card" key={order._id}>
-
-            <h3>Order ID: {order._id}</h3>
-
-            <p>Total: Rs. {order.totalAmount}</p>
-
-            <p>Address: {order.address}</p>
-
-            <p>Status: {order.status}</p>
-
-            <h4>Products:</h4>
-
-            {order.items.map((item, index) => (
-              <p key={index}>
-                {item.name} × {item.quantity}
-              </p>
-            ))}
-
-          </div>
-        ))
+      {location.state?.message && (
+        <div className="orders-success-message">✦ {location.state.message}</div>
       )}
 
-    </div>
+      {error && <p className="orders-error">{error}</p>}
+
+      {!error && orders.length === 0 && (
+        <section className="orders-empty">
+          <div className="orders-empty-icon">AM</div>
+          <h2>No Orders Yet</h2>
+          <p>Your next favourite piece is waiting for you.</p>
+          <a href="/products" className="orders-shop-button">
+            Explore Collection
+          </a>
+        </section>
+      )}
+
+      <div className="orders-list">
+        {orders.map((order) => {
+          const isCancelled = order.status === "Cancelled";
+          const trackingIndex = getTrackingIndex(order.status);
+
+          return (
+            <article className="order-card" key={order._id}>
+              {/* Order Header */}
+              <div className="order-card-header">
+                <div>
+                  <span className="checkout-eyebrow">ORDER REFERENCE</span>
+                  <h2>#{order._id.slice(-8).toUpperCase()}</h2>
+                  <p>Placed on {formatDate(order.createdAt)}</p>
+                </div>
+
+                <span
+                  className={`order-status-badge ${order.status
+                    ?.toLowerCase()
+                    .replace(/\s+/g, "-")}`}
+                >
+                  {order.status}
+                </span>
+              </div>
+
+              {/* Tracking */}
+              <div className="order-tracking">
+                <h3>Order Tracking</h3>
+
+                {isCancelled ? (
+                  <div className="order-cancelled-message">
+                    <strong>Order Cancelled</strong>
+                    <p>
+                      This order has been cancelled. Please contact our support
+                      team if you need assistance.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="tracking-timeline">
+                    {trackingSteps.map((step, index) => {
+                      const completed = trackingIndex >= index;
+
+                      return (
+                        <div
+                          className={`tracking-step ${
+                            completed ? "completed" : ""
+                          }`}
+                          key={step}
+                        >
+                          <div className="tracking-circle">
+                            {completed ? "✓" : index + 1}
+                          </div>
+
+                          <span>{step}</span>
+
+                          {index !== trackingSteps.length - 1 && (
+                            <div
+                              className={`tracking-line ${
+                                trackingIndex > index ? "completed" : ""
+                              }`}
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Products */}
+              <div className="order-products-section">
+                <h3>Ordered Items</h3>
+
+                {order.items?.map((item, index) => {
+                  const imagePath = item.product?.image;
+
+                  const image = imagePath
+                    ? imagePath.startsWith("http")
+                      ? imagePath
+                      : `http://localhost:5000/${imagePath.replace(/^\/+/, "")}`
+                    : "";
+
+                  return (
+                    <div
+                      className="order-product-row"
+                      key={`${item.product?._id || item.name}-${index}`}
+                    >
+                      {image ? (
+                        <img src={image} alt={item.name} />
+                      ) : (
+                        <div className="order-product-placeholder">AM</div>
+                      )}
+
+                      <div className="order-product-info">
+                        <strong>{item.name}</strong>
+                        <span>Size: {item.size || "N/A"}</span>
+                        <span>Quantity: {item.quantity}</span>
+                      </div>
+
+                      <strong className="order-product-price">
+                        Rs. {formatPrice(item.price * item.quantity)}
+                      </strong>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Payment and Delivery */}
+              <div className="order-information-grid">
+                <div>
+                  <span className="checkout-eyebrow">PAYMENT DETAILS</span>
+                  <p>
+                    <strong>Method:</strong>{" "}
+                    {order.paymentMethod || "Cash on Delivery"}
+                  </p>
+
+                  {order.transactionReference && (
+                    <p>
+                      <strong>Transaction Reference:</strong>{" "}
+                      {order.transactionReference}
+                    </p>
+                  )}
+
+                  <p>
+                    <strong>Payment Status:</strong>{" "}
+                    <span
+                      className={`payment-status ${order.paymentStatus?.toLowerCase()}`}
+                    >
+                      {order.paymentStatus || "Pending"}
+                    </span>
+                  </p>
+                </div>
+
+                <div>
+                  <span className="checkout-eyebrow">DELIVERY ADDRESS</span>
+                  <p className="order-delivery-address">{order.address}</p>
+                </div>
+              </div>
+
+              {/* Total */}
+              <div className="order-total-row">
+                <span>Total Amount</span>
+                <strong>Rs. {formatPrice(order.totalAmount)}</strong>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </main>
   );
 }

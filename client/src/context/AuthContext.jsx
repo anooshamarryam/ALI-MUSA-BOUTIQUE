@@ -8,23 +8,32 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Check if user is already logged in
+  // Check existing login when website opens
   useEffect(() => {
     const checkUser = async () => {
       const token = localStorage.getItem("token");
 
-      if (token) {
-        try {
-          const response = await api.get("/users/profile");
-
-          setUser(response.data.user || response.data);
-        } catch (error) {
-          localStorage.removeItem("token");
-          setUser(null);
-        }
+      if (!token) {
+        setUser(null);
+        setLoading(false);
+        return;
       }
 
-      setLoading(false);
+      try {
+        const response = await api.get("/users/profile");
+
+        setUser(response.data.user || response.data);
+      } catch (error) {
+        console.error(
+          "User authentication error:",
+          error.response?.data || error.message,
+        );
+
+        localStorage.removeItem("token");
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
     };
 
     checkUser();
@@ -32,29 +41,56 @@ export const AuthProvider = ({ children }) => {
 
   // Login function
   const login = async (email, password) => {
-    const response = await api.post("/auth/login", {
-      email,
-      password,
-    });
+    try {
+      const response = await api.post("/auth/login", {
+        email,
+        password,
+      });
 
-    localStorage.setItem("token", response.data.token);
-    setUser(response.data.user);
+      // Check login response
+      console.log("LOGIN RESPONSE:", response.data);
 
-    return response.data;
+      const token = response.data.token;
+
+      if (!token) {
+        throw new Error("Login response does not contain a token.");
+      }
+
+      // Save token
+      localStorage.setItem("token", token);
+
+      // Save user
+      setUser(response.data.user || null);
+
+      return response.data;
+    } catch (error) {
+      console.error("Login error:", error.response?.data || error.message);
+
+      throw error;
+    }
   };
 
-  // Update Profile function
+  // Update profile
   const updateProfile = async (profileData) => {
-    const response = await api.put("/users/profile", profileData);
+    try {
+      const response = await api.put("/users/profile", profileData);
 
-    const updatedUser = response.data.user || response.data;
+      const updatedUser = response.data.user || response.data;
 
-    setUser(updatedUser);
+      setUser(updatedUser);
 
-    return updatedUser;
+      return updatedUser;
+    } catch (error) {
+      console.error(
+        "Profile update error:",
+        error.response?.data || error.message,
+      );
+
+      throw error;
+    }
   };
 
-  // Logout function
+  // Logout
   const logout = () => {
     localStorage.removeItem("token");
     setUser(null);
@@ -75,4 +111,7 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-export const useAuth = () => useContext(AuthContext);
+// Custom Auth Hook
+export const useAuth = () => {
+  return useContext(AuthContext);
+};
