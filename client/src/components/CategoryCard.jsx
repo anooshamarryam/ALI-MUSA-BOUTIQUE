@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
-
-const SERVER_URL = "http://localhost:5000";
+import { SERVER_URL } from "../services/api";
 
 export default function CategoryCard({ category }) {
   const imageUrl = category.image

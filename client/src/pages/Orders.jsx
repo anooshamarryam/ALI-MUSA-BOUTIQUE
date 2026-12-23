@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { getMyOrders } from "../services/shoppingService";
+import { SERVER_URL } from "../services/api";
 
 const trackingSteps = ["Pending", "Processing", "Shipped", "Delivered"];
 
@@ -40,6 +41,14 @@ export default function Orders() {
 
   const getTrackingIndex = (status) => {
     return trackingSteps.indexOf(status);
+  };
+
+  const getImageUrl = (imagePath) => {
+    if (!imagePath) return "";
+
+    return imagePath.startsWith("http")
+      ? imagePath
+      : `${SERVER_URL}/${imagePath.replace(/^\/+/, "")}`;
   };
 
   if (loading) {
@@ -148,13 +157,7 @@ export default function Orders() {
                 <h3>Ordered Items</h3>
 
                 {order.items?.map((item, index) => {
-                  const imagePath = item.product?.image;
-
-                  const image = imagePath
-                    ? imagePath.startsWith("http")
-                      ? imagePath
-                      : `http://localhost:5000/${imagePath.replace(/^\/+/, "")}`
-                    : "";
+                  const image = getImageUrl(item.product?.image);
 
                   return (
                     <div
@@ -162,7 +165,14 @@ export default function Orders() {
                       key={`${item.product?._id || item.name}-${index}`}
                     >
                       {image ? (
-                        <img src={image} alt={item.name} />
+                        <img
+                          src={image}
+                          alt={item.name}
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
                       ) : (
                         <div className="order-product-placeholder">AM</div>
                       )}
@@ -185,6 +195,7 @@ export default function Orders() {
               <div className="order-information-grid">
                 <div>
                   <span className="checkout-eyebrow">PAYMENT DETAILS</span>
+
                   <p>
                     <strong>Method:</strong>{" "}
                     {order.paymentMethod || "Cash on Delivery"}

@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../services/api";
-
-const SERVER_URL = "http://localhost:5000";
+import api, { SERVER_URL } from "../services/api";
 
 function ManageCategories() {
   const [categories, setCategories] = useState([]);
@@ -44,6 +42,7 @@ function ManageCategories() {
   const fetchCategories = async () => {
     try {
       setFetching(true);
+      setError("");
 
       const response = await api.get("/categories");
       const data = response.data;
@@ -163,7 +162,6 @@ function ManageCategories() {
 
   return (
     <main className="manage-categories-page">
-      {/* PAGE HEADER */}
       <header className="manage-categories-header">
         <div>
           <p className="manage-categories-eyebrow">ALI MUSA BOUTIQUE</p>
@@ -174,7 +172,6 @@ function ManageCategories() {
         </div>
       </header>
 
-      {/* CATEGORY FORM */}
       <section className="manage-category-form-card">
         <h2>{editingId ? "Edit Category" : "Add New Category"}</h2>
 
@@ -228,7 +225,6 @@ function ManageCategories() {
             <small>JPG, PNG or WEBP. Maximum size: 10 MB.</small>
           </div>
 
-          {/* SMALL IMAGE PREVIEW */}
           {previewUrl && (
             <div className="manage-category-image-preview">
               <p>Image Preview</p>
@@ -243,7 +239,6 @@ function ManageCategories() {
             </div>
           )}
 
-          {/* FORM BUTTONS */}
           <div className="manage-category-actions">
             <button type="submit" disabled={loading}>
               {loading
@@ -266,7 +261,6 @@ function ManageCategories() {
         </form>
       </section>
 
-      {/* EXISTING CATEGORIES */}
       <section className="manage-category-list-section">
         <div className="manage-category-list-heading">
           <h2>Existing Categories</h2>

@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { getWishlist, removeFromWishlist } from "../services/shoppingService";
+import { SERVER_URL } from "../services/api";
 
 const getImageUrl = (image) => {
   if (!image) return "https://placehold.co/500x600?text=Product";
 
   if (image.startsWith("http")) return image;
 
-  return `http://localhost:5000${image.startsWith("/") ? "" : "/"}${image}`;
+  return `${SERVER_URL}/${image.replace(/^\/+/, "")}`;
 };
 
 export default function Wishlist() {

@@ -1,10 +1,12 @@
 import axios from "axios";
 
+export const SERVER_URL =
+  "https://ali-musa-boutique-production-5190be86.up.railway.app";
+
 const api = axios.create({
-  baseURL: "http://localhost:5000/api",
+  baseURL: `${SERVER_URL}/api`,
 });
 
-// Automatically attach login token to every request
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
@@ -12,10 +14,6 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-
-    // Axios automatically handles Content-Type.
-    // JSON requests get application/json.
-    // FormData requests get the correct multipart boundary.
 
     return config;
   },
