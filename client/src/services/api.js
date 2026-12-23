@@ -1,7 +1,10 @@
 import axios from "axios";
 
+export const SERVER_URL =
+  "https://ali-musa-boutique-production-5190be86.up.railway.app";
+
 const api = axios.create({
-  baseURL: "https://ali-musa-boutique-production-5190be86.up.railway.app/api",
+  baseURL: `${SERVER_URL}/api`,
 });
 
 api.interceptors.request.use(

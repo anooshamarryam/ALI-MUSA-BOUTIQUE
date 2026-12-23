@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import api from "../services/api";
+import api, { SERVER_URL } from "../services/api";
 import { addToCart } from "../services/shoppingService";
 
 export default function ProductDetails() {
@@ -116,7 +116,7 @@ export default function ProductDetails() {
 
   const image = product.image?.startsWith("http")
     ? product.image
-    : `http://localhost:5000/${(product.image || "").replace(/^\/+/, "")}`;
+    : `${SERVER_URL}/${(product.image || "").replace(/^\/+/, "")}`;
 
   return (
     <main className="product-details-page">

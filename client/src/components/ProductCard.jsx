@@ -5,6 +5,7 @@ import {
   addToWishlist,
   removeFromWishlist,
 } from "../services/shoppingService";
+import { SERVER_URL } from "../services/api";
 
 function ProductCard({ product }) {
   const [isHovered, setIsHovered] = useState(false);
@@ -13,16 +14,18 @@ function ProductCard({ product }) {
 
   const navigate = useNavigate();
 
-  const mainImage = product.image
-    ? product.image.startsWith("http")
-      ? product.image
-      : `http://localhost:5000/${product.image.replace(/^\/+/, "")}`
-    : "https://placehold.co/400x500";
+  const getImageUrl = (image) => {
+    if (!image) return "https://placehold.co/400x500";
+
+    return image.startsWith("http")
+      ? image
+      : `${SERVER_URL}/${image.replace(/^\/+/, "")}`;
+  };
+
+  const mainImage = getImageUrl(product.image);
 
   const hoverImage = product.images?.[0]
-    ? product.images[0].startsWith("http")
-      ? product.images[0]
-      : `http://localhost:5000/${product.images[0].replace(/^\/+/, "")}`
+    ? getImageUrl(product.images[0])
     : mainImage;
 
   const hasStock = product.sizes?.some((size) => size.stock > 0);
@@ -93,7 +96,7 @@ function ProductCard({ product }) {
           src={isHovered ? hoverImage : mainImage}
           alt={product.name}
           onError={(e) => {
-            e.currentTarget.src = mainImage;
+            e.currentTarget.src = "https://placehold.co/400x500";
           }}
         />
 

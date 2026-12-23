@@ -1,3 +1,5 @@
+import { SERVER_URL } from "../services/api";
+
 export default function CartItem({
   item,
   onRemove,
@@ -18,7 +20,7 @@ export default function CartItem({
   const imageUrl = product.image
     ? product.image.startsWith("http")
       ? product.image
-      : `http://localhost:5000/${product.image.replace(/^\/+/, "")}`
+      : `${SERVER_URL}/${product.image.replace(/^\/+/, "")}`
     : "https://placehold.co/300x400?text=No+Image";
 
   return (
@@ -28,6 +30,7 @@ export default function CartItem({
           src={imageUrl}
           alt={product.name}
           onError={(e) => {
+            e.currentTarget.onerror = null;
             e.currentTarget.src = "https://placehold.co/300x400?text=No+Image";
           }}
         />

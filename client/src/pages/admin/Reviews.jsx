@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SERVER_URL } from "../../services/api";
 
 function AdminReviews() {
   const [reviews, setReviews] = useState([]);
@@ -11,7 +12,7 @@ function AdminReviews() {
     try {
       setError("");
 
-      const response = await fetch("http://localhost:5000/api/reviews");
+      const response = await fetch(`${SERVER_URL}/api/reviews`);
 
       if (!response.ok) {
         throw new Error("Unable to fetch reviews");
@@ -42,7 +43,7 @@ function AdminReviews() {
     try {
       setDeletingId(id);
 
-      const response = await fetch(`http://localhost:5000/api/reviews/${id}`, {
+      const response = await fetch(`${SERVER_URL}/api/reviews/${id}`, {
         method: "DELETE",
       });
 

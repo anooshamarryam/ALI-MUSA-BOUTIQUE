@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import ReviewForm from "./ReviewForm";
 import ReviewList from "./ReviewList";
+import { SERVER_URL } from "../../services/api";
 
 function ReviewSection() {
   const [reviews, setReviews] = useState([]);
@@ -11,7 +12,7 @@ function ReviewSection() {
   useEffect(() => {
     async function fetchReviews() {
       try {
-        const response = await fetch("http://localhost:5000/api/reviews");
+        const response = await fetch(`${SERVER_URL}/api/reviews`);
 
         if (!response.ok) {
           throw new Error("Could not load reviews.");
@@ -33,7 +34,7 @@ function ReviewSection() {
   // Add review to MongoDB
   async function addReview(newReview) {
     try {
-      const response = await fetch("http://localhost:5000/api/reviews", {
+      const response = await fetch(`${SERVER_URL}/api/reviews`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
